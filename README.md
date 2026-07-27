@@ -17,13 +17,24 @@ The API module provides :
 
 ---
 
+## Route prefix
+
+Every route in this document is written with the historical `/api` prefix. The actual prefix is set
+by `server_prefix` and **defaults to `/catalog`** (see `0-ini/conf_default.ini`), so a default
+deployment exposes e.g. `GET /catalog/v1/resources`, not `GET /api/v1/resources`.
+
+`/api/*` still works, but only as a redirect (HTTP 308) to the current prefix, kept for backward
+compatibility — a client that does not follow redirects will silently get nothing from `/api/*`
+routes. When integrating against a specific node, always check its actual `server_prefix` rather
+than assuming `/api`.
+
 ## Public API
 
 _See https://app.swaggerhub.com/apis/OlivierMartineau/RUDI-PRODUCER/ for further information_
 
 **Use example:**
 
-> GET https://data-rudi.org/api/v1/resources?limit=10&fields=global_id,resource_title&updated_after=2021-07
+> GET https://data-rudi.org/catalog/v1/resources?limit=10&fields=global_id,resource_title&updated_after=2021-07
 
 ---
 
