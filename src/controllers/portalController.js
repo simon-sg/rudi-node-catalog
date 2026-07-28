@@ -334,18 +334,20 @@ export const sendAllMetadataToPortal = async (req, reply) => {
     logD(mod, fun, `${metaCount} metadata impacted`)
     await getPortalToken()
     const bucketLen = 5
-    // const delay = 200
+    const interBucketDelayMs = 500
     const bucketCount = Math.ceil(metaCount / bucketLen)
 
     for (let n = 0; n < bucketCount; n++) {
-      for (let i = 0; i < bucketLen && bucketLen * n + i < metaCount; i++) {
-        const meta = metadataList[bucketLen * n + i]
-        logD(mod, fun, `meta: ${beautify(meta)}`)
-        sendMetadataToPortal(metadataList[bucketLen * n + i]?.[API_METADATA_ID])
-          .then((res) => logD(mod, fun, `OK: ${beautify(res)}`))
-          .catch((err) => logW(mod, fun, `ERR: ${beautify(err)}`))
-        sleepMs(50)
-      }
+      const bucket = metadataList.slice(bucketLen * n, bucketLen * n + bucketLen)
+      logD(mod, fun, `bucket ${n + 1}/${bucketCount}: ${beautify(bucket)}`)
+      await Promise.allSettled(
+        bucket.map((meta) =>
+          sendMetadataToPortal(meta?.[API_METADATA_ID])
+            .then((res) => logD(mod, fun, `OK: ${beautify(res)}`))
+            .catch((err) => logW(mod, fun, `ERR: ${beautify(err)}`))
+        )
+      )
+      if (n < bucketCount - 1) await sleepMs(interBucketDelayMs)
     }
     reply.send(msg)
   } catch (err) {
