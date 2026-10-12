@@ -558,6 +558,10 @@ export const treatOrgnizationsReports = async (objectType, urlObjectId, reportBo
   logT(mod, fun)
 
   const dbObject = await getObjectWithRudiId(objectType, urlObjectId)
+  if (!dbObject) {
+    logW(mod, fun, `Object '${objectType}' not found for id: ${urlObjectId}, report ignored`)
+    return
+  }
   switch (reportBody[API_REPORT_METHOD]) {
     case ReportMethods.POST:
       dbObject[API_ORGANIZATION_VALIDATION_STATUS] =
